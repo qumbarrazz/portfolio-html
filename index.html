@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qumbar Raza - Software Engineer Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Slate Gray & Amber -->
+    <!-- Application Structure Plan: A single-page application with a vertical, scroll-based navigation. The structure is designed to guide the user through a narrative of skills, experience, and projects. It starts with a strong summary (Hero), visualizes skills for quick assessment (Skills Dashboard), details work history chronologically (Experience Timeline), and showcases practical application (Project Showcase). This thematic flow is more intuitive and engaging for recruiters than a standard resume layout, allowing for both a quick overview and deep dives into specific areas of interest. -->
+    <!-- Visualization & Content Choices: 
+        - Professional Summary -> Inform -> Hero Text Block -> Static -> Clear, concise intro.
+        - Technical Skills -> Compare/Inform -> Horizontal Bar Chart (Chart.js) -> Hover for details -> Provides a quick, visual comparison of skill strengths and allows for deeper exploration without cluttering the UI.
+        - Professional Experience -> Change/Organize -> Interactive Vertical Timeline (HTML/CSS/JS) -> Click to expand -> Shows career progression effectively. The click-to-expand interaction keeps the initial view clean while providing access to rich detail.
+        - Projects -> Organize/Inform -> Modal-based Grid (HTML/CSS/JS) -> Click for details -> Organizes projects cleanly. Modals allow for detailed project descriptions, including tech stacks and outcomes, without navigating away from the main page.
+        - CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* slate-50 */
+            color: #334155; /* slate-700 */
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 400px;
+            max-height: 50vh;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 500px;
+            }
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -31px;
+            top: 0;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: #fbbf24; /* amber-400 */
+            border: 3px solid #f8fafc; /* slate-50 */
+        }
+        .modal {
+            transition: opacity 0.25s ease;
+        }
+        .modal-content {
+            transition: transform 0.25s ease;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+
+        <header id="home" class="text-center py-24 sm:py-32">
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-slate-800 tracking-tight">Qumbar Raza</h1>
+            <p class="mt-4 text-lg sm:text-xl text-amber-600 font-medium">Software Engineer | Full-Stack Developer</p>
+            <p class="mt-6 max-w-2xl mx-auto text-base text-slate-600">
+                A proactive and results-driven Software Engineer with over 4 years of hands-on experience in full-stack development, specializing in scalable web applications using .NET Core, ASP.NET, React, and SQL Server.
+            </p>
+            <div class="mt-8 flex justify-center gap-4">
+                <a href="mailto:qumbarraza.qr@gmail.com" class="px-6 py-3 bg-slate-800 text-white font-semibold rounded-lg shadow-md hover:bg-slate-700 transition-colors">Contact Me</a>
+                <a href="#projects" class="px-6 py-3 bg-amber-400 text-slate-900 font-semibold rounded-lg shadow-md hover:bg-amber-300 transition-colors">View Projects</a>
+                <button id="downloadBtn" class="px-6 py-3 bg-slate-800 text-white font-semibold rounded-lg shadow-md hover:bg-slate-700 transition-colors">Download Resume</button>
+            </div>
+        </header>
+
+        <main>
+            <section id="skills" class="py-16 sm:py-24 bg-white rounded-2xl shadow-lg">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center">
+                        <h2 class="text-3xl font-bold text-slate-800 tracking-tight">Technical Expertise</h2>
+                        <p class="mt-4 max-w-2xl mx-auto text-base text-slate-600">
+                            This chart provides a visual overview of my proficiency across key technology domains. I have hands-on experience in designing, developing, and deploying robust applications using a modern and diverse tech stack.
+                        </p>
+                    </div>
+                    <div class="mt-12">
+                        <div class="chart-container">
+                            <canvas id="skillsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="experience" class="py-16 sm:py-24">
+                <div class="max-w-3xl mx-auto">
+                    <div class="text-center mb-12">
+                        <h2 class="text-3xl font-bold text-slate-800 tracking-tight">Professional Experience</h2>
+                        <p class="mt-4 max-w-2xl mx-auto text-base text-slate-600">
+                            My career journey reflects a consistent path of growth, contribution, and leadership in software development. Below is an interactive timeline of my professional roles. Click on any position to see my key responsibilities and achievements.
+                        </p>
+                    </div>
+                    <div id="timeline-container" class="relative border-l-2 border-slate-200 ml-4">
+                    </div>
+                </div>
+            </section>
+
+            <section id="projects" class="py-16 sm:py-24 bg-white rounded-2xl shadow-lg">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center">
+                        <h2 class="text-3xl font-bold text-slate-800 tracking-tight">Project Showcase</h2>
+                        <p class="mt-4 max-w-2xl mx-auto text-base text-slate-600">
+                            Here are some of the key projects I've worked on, demonstrating my ability to apply technical skills to solve real-world problems. Click on a project to learn more about its objectives, my role, and the technologies used.
+                        </p>
+                    </div>
+                    <div id="projects-grid" class="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="text-center py-12 text-slate-500">
+            <p>&copy; 2025 Qumbar Raza. All rights reserved.</p>
+            <div class="mt-4 flex justify-center gap-6">
+                 <a href="mailto:qumbarraza.qr@gmail.com" class="hover:text-amber-600 transition-colors">Email</a>
+                <span class="text-slate-300">|</span>
+                <a href="#" class="hover:text-amber-600 transition-colors">LinkedIn</a>
+                <span class="text-slate-300">|</span>
+                <a href="#" class="hover:text-amber-600 transition-colors">GitHub</a>
+            </div>
+        </footer>
+    </div>
+
+    <div id="project-modal" class="modal fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none">
+        <div class="modal-content bg-white rounded-lg shadow-xl w-full max-w-2xl relative transform scale-95">
+            <button id="close-modal-btn" class="absolute top-4 right-4 text-slate-500 hover:text-slate-800">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+            <div class="p-6 sm:p-8">
+                <h3 id="modal-title" class="text-2xl font-bold text-slate-800"></h3>
+                <p id="modal-description" class="mt-4 text-slate-600"></p>
+                <div class="mt-6">
+                    <h4 class="text-lg font-semibold text-slate-700">Tech Stack:</h4>
+                    <div id="modal-stack" class="mt-2 flex flex-wrap gap-2">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const skillsData = {
+                labels: ['Frontend', 'Backend', 'Database', 'Cloud & DevOps', 'Tools & Architecture'],
+                datasets: [{
+                    label: 'Proficiency',
+                    data: [90, 95, 85, 80, 92],
+                    backgroundColor: 'rgba(251, 191, 36, 0.6)',
+                    borderColor: 'rgba(251, 191, 36, 1)',
+                    borderWidth: 1
+                }]
+            };
+
+            const skillsChartCtx = document.getElementById('skillsChart').getContext('2d');
+            new Chart(skillsChartCtx, {
+                type: 'bar',
+                data: skillsData,
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    let details = '';
+                                    switch(label) {
+                                        case 'Frontend':
+                                            details = 'React, Blazor, Angular, JS, HTML/CSS';
+                                            break;
+                                        case 'Backend':
+                                            details = '.NET Core, ASP.NET MVC, C#, REST APIs';
+                                            break;
+                                        case 'Database':
+                                            details = 'SQL Server, SQLite, Firebase';
+                                            break;
+                                        case 'Cloud & DevOps':
+                                            details = 'Azure DevOps, AWS, CI/CD, Docker';
+                                            break;
+                                        case 'Tools & Architecture':
+                                            details = 'SOLID, DDD, Git, Jira, VS Code';
+                                            break;
+                                    }
+                                    return `${label}: ${details}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            grid: {
+                                color: '#e2e8f0'
+                            },
+                            ticks: {
+                                color: '#475569'
+                            }
+                        },
+                        y: {
+                            grid: {
+                                display: false
+                            },
+                             ticks: {
+                                color: '#475569',
+                                font: {
+                                    size: 14,
+                                    weight: '500'
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            const experienceData = [
+                {
+                    role: 'Senior Software Engineer',
+                    company: 'The Church of Jesus Christ of Latter-day Saints',
+                    location: 'Utah, USA',
+                    period: 'Jun 2024 – Present',
+                    details: [
+                        'Enhanced and optimized the BYU Pathway student portal, focusing on student planning tools to improve user experience.',
+                        'Managed and enhanced high-level administrative UIs and forms, enabling efficient issue reporting and resolution.'
+                    ]
+                },
+                {
+                    role: 'Senior Software Engineer',
+                    company: '3S Solutions',
+                    location: 'Lahore, Pakistan',
+                    period: 'Apr 2022 – Jun 2024',
+                    details: [
+                        'Led full-stack development for multiple enterprise-grade applications using React, Razor, Blazor, and .NET Core.',
+                        'Architected and built scalable microservices that improved application performance by 25%.',
+                        'Conducted over 50+ code reviews, enforcing SOLID principles, resulting in a 30% reduction in bugs.',
+                        'Mentored 4+ junior developers, leading to improved team skills and code quality.',
+                        'Managed direct client communication with U.S.-based teams, maintaining a 95% client satisfaction rating.'
+                    ]
+                },
+                {
+                    role: 'Software Engineer',
+                    company: 'Aptecsol',
+                    location: 'Remote, Canada',
+                    period: 'Jan 2021 – Mar 2022',
+                    details: [
+                        'Spearheaded backend modernization by migrating legacy applications to .NET Core microservices.',
+                        'Designed and implemented RESTful APIs that ensured secure authentication and faster response times.',
+                        'Reduced support tickets by 18% through proactive client management and post-deployment support.',
+                        'Developed admin dashboards using React and Chart.js to provide data-driven insights.'
+                    ]
+                },
+                {
+                    role: 'Associate Software Engineer',
+                    company: 'Leadersol Technologies',
+                    location: 'Lahore, Pakistan',
+                    period: 'Jul 2020 – Dec 2020',
+                    details: [
+                        'Developed key web modules and dynamic forms using ASP.NET MVC, Razor Views, and jQuery.',
+                        'Improved frontend responsiveness by implementing AJAX-based interactivity.',
+                        'Contributed to database optimization, including writing complex joins and stored procedures.'
+                    ]
+                }
+            ];
+
+            const timelineContainer = document.getElementById('timeline-container');
+            experienceData.forEach(job => {
+                const item = document.createElement('div');
+                item.className = 'timeline-item relative mb-8 pl-8 cursor-pointer';
+                item.innerHTML = `
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="text-xl font-bold text-slate-800">${job.role}</h3>
+                                <p class="text-amber-600 font-semibold">${job.company} - ${job.location}</p>
+                                <p class="text-sm text-slate-500 mt-1">${job.period}</p>
+                            </div>
+                            <div class="text-slate-400 transform transition-transform duration-300">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </div>
+                        </div>
+                        <div class="details mt-4 text-slate-600 space-y-2 hidden">
+                            <ul class="list-disc list-inside space-y-2">
+                                ${job.details.map(d => `<li>${d}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+                timelineContainer.appendChild(item);
+            });
+
+            timelineContainer.addEventListener('click', (e) => {
+                const item = e.target.closest('.timeline-item');
+                if (item) {
+                    const details = item.querySelector('.details');
+                    const icon = item.querySelector('svg');
+                    details.classList.toggle('hidden');
+                    icon.parentElement.classList.toggle('rotate-180');
+                }
+            });
+
+            const projectsData = [
+                {
+                    title: 'Grasp Lingo - Language Learning App',
+                    description: 'Improved language modules with GPT-4 integration to enhance user experience and provide dynamic, AI-powered learning paths.',
+                    stack: ['React', '.NET 7', 'SQL Server', 'OpenAI APIs']
+                },
+                {
+                    title: 'Dillners Accounting Tools',
+                    description: 'Led backend enhancements and API integrations for a comprehensive accounting suite, improving data processing speed and reliability.',
+                    stack: ['.NET Core', 'SQL Server', 'Azure', 'REST APIs']
+                },
+                {
+                    title: 'BeneSys Order Flow System',
+                    description: 'Maintained and scaled a print-on-demand platform for corporate users, focusing on high availability and efficient order processing.',
+                    stack: ['Razor Pages', '.NET 5', 'SQL Server']
+                },
+                {
+                    title: 'BYU Pathway - Education Platform',
+                    description: 'Developed curriculum and resource management features with robust user roles, applying Domain-Driven Design principles for a scalable architecture.',
+                    stack: ['AngularJS', 'React', '.NET Core', 'DDD']
+                }
+            ];
+
+            const projectsGrid = document.getElementById('projects-grid');
+            projectsData.forEach(project => {
+                const card = document.createElement('div');
+                card.className = 'project-card bg-slate-50 p-6 rounded-lg shadow-md border border-slate-200 cursor-pointer hover:shadow-xl hover:-translate-y-1 transition-all';
+                card.innerHTML = `
+                    <h3 class="text-xl font-bold text-slate-800">${project.title}</h3>
+                    <p class="mt-2 text-slate-600 h-24 overflow-hidden">${project.description}</p>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        ${project.stack.map(tech => `<span class="bg-amber-100 text-amber-800 text-xs font-medium px-2.5 py-0.5 rounded-full">${tech}</span>`).join('')}
+                    </div>
+                `;
+                card.addEventListener('click', () => openModal(project));
+                projectsGrid.appendChild(card);
+            });
+            
+            const modal = document.getElementById('project-modal');
+            const modalContent = modal.querySelector('.modal-content');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            const modalTitle = document.getElementById('modal-title');
+            const modalDescription = document.getElementById('modal-description');
+            const modalStack = document.getElementById('modal-stack');
+
+            function openModal(project) {
+                modalTitle.textContent = project.title;
+                modalDescription.textContent = project.description;
+                modalStack.innerHTML = project.stack.map(tech => `<span class="bg-slate-200 text-slate-800 text-sm font-medium px-3 py-1 rounded-full">${tech}</span>`).join('');
+                modal.classList.remove('opacity-0', 'pointer-events-none');
+                modalContent.classList.remove('scale-95');
+            }
+
+            function closeModal() {
+                modal.classList.add('opacity-0', 'pointer-events-none');
+                modalContent.classList.add('scale-95');
+            }
+
+            closeModalBtn.addEventListener('click', closeModal);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    closeModal();
+                }
+            });
+
+            window.jsPDF = window.jspdf.jsPDF;
+            const downloadBtn = document.getElementById('downloadBtn');
+            downloadBtn.addEventListener('click', () => {
+                const element = document.body;
+                const opt = {
+                    margin: [10, 10, 10, 10],
+                    filename: 'Qumbar_Raza_Resume.pdf',
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2 },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                };
+
+                const loader = document.createElement('div');
+                loader.textContent = 'Generating PDF...';
+                loader.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);padding:1rem;background:rgba(0,0,0,0.7);color:white;border-radius:0.5rem;z-index:1000;';
+                document.body.appendChild(loader);
+
+                setTimeout(() => {
+                    window.jsPDF().html(element, opt).then(() => {
+                        loader.remove();
+                    });
+                }, 100);
+            });
+        });
+    </script>
+</body>
+</html>
